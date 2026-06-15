@@ -1,0 +1,13 @@
+http:
+    routers:
+        tes-dev:
+            rule: Host(`tes.ricky.saga`)
+            entryPoints: websecure
+            tls: {}
+            middlewares: authentik-auth@file
+            service: tes-dev
+    services:
+        tes-dev:
+            loadBalancer:
+                servers:
+                    - url: http://host.containers.internal:1000

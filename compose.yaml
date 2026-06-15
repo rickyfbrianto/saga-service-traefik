@@ -1,0 +1,27 @@
+services:
+  traefik:
+    image: traefik:v3.7.4
+    container_name: traefik
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+      - 8080:8080
+    volumes:
+      - /run/user/1000/podman/podman.sock:/var/run/docker.sock
+      - ./config/traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./config/dynamic:/etc/traefik/dynamic:rw
+      - ./certs:/certs
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`tes.it.saga`)"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+      - "traefik.http.routers.dashboard.service=api@internal"
+    restart: unless-stopped
+    networks:
+      - traefik
+networks:
+  traefik:
+    external: true
